@@ -1,0 +1,32 @@
+# Toolchain instalada localmente e fontes usadas na sua compilacao
+/poxim-v/
+/binutils-*/
+/gcc-*/
+/gdb-*/
+/newlib-*/
+/qemu-*/
+/*.tar.xz
+/*.tar.gz
+
+# Resultados gerados; os exemplos oficiais em tests/ sao excecoes
+/out/
+*.o
+*.elf
+*.hex
+*.out
+*.bin
+*.a
+*.so
+!tests/*.hex
+!tests/*.out
+/Projeto/cauacorumba_202500020539_poximv1
+/meu_simulador
+/simulador_test
+/qemu.terminal.in
+/qemu.terminal.out
+*.log
+
+# Configuracao local do editor e do sistema
+/.vscode/
+.DS_Store
+Thumbs.db
