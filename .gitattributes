@@ -1,0 +1,8 @@
+# Os fixtures oficiais devem conservar os bytes publicados pelo professor.
+tests1/*.hex -text
+tests1/*.out -text
+tests2/*.hex -text
+tests2/*.out -text
+
+# Scripts Bash precisam manter quebras de linha LF em qualquer plataforma.
+scripts/*.sh text eol=lf

@@ -209,7 +209,7 @@ de linha final; foi adicionada a newline para ficar no padrao dos `.out`
 oficiais (todos terminam com newline).
 
 **Nota:** os arquivos sinteticos `tests/b4_itype.*` foram removidos de
-`tests/` na limpeza pos-Branch 4/Ext M (ver `BRANCH_FASE4.md` 8.8). Este
+`tests/` na limpeza pos-Branch 4/Ext M (ver `BRANCH_FASE4_V1.md` 8.8). Este
 documento e o registro fiel do que foi validado, mas os testes desse
 arquivo nao estao mais em `tests/`.
 
@@ -288,7 +288,7 @@ existem) com a mensagem do `default` no stderr.
 6. **Fetch sem bounds check seguro** — `pc - OFFSET >= MEM_SIZE+4` ainda
    permite leitura fora do array (`main.c`). Recomendado
    `if(pc - OFFSET > MEM_SIZE - 4)` — sugestao registrada para as proximas
-   branches (ver BRANCH_FASE2 sec. 14.6).
+    branches (ver BRANCH_FASE2_V1 sec. 14.6).
 
 ---
 
@@ -307,7 +307,7 @@ existem) com a mensagem do `default` no stderr.
 **Nota de nomenclatura (pos-renumeracao):** "Branch 4" aqui corresponde a
 antiga Branch 5 (+ antiga Branch 10 = Ext M, ja realizada), "Branch 5" a
 antigas 6+7 e "Branch 6" a antigas 8+9+11. O plano novo e o
-`PLANO_PROJETO.md` (secao 6).
+`PLANO_PROJETO_V1.md` (secao 6).
 
 ---
 

@@ -25,281 +25,320 @@ import argparse
 # Command line arguments
 import sys
 
+# Poxim-V sequential/branch unconditional instruction
+class sequential_unconditional:
+    def __init__(self):
+        self.__address = set()
+        self.__operand = set()
+    def __str__(self):
+        return "counter=" + str(len(self.__address)) + ",operand=" + str(len(self.__operand))
+    def check(self, n_instruction, n_operand):
+        return len(self.__address) >= n_instruction and len(self.__operand) >= n_operand
+    def set_address(self, address):
+        self.__address.add(address)
+    def set_operand(self, operand):
+        self.__operand.add(operand)
+# Poxim-V branch conditional instruction
+class conditional(sequential_unconditional):
+    def __init__(self):
+        sequential_unconditional.__init__(self)
+        self.__not_taken = set()
+        self.__taken = set()
+    def __str__(self):
+        return "counter=" + str(len(self._sequential_unconditional__address)) + ",operand=" + str(len(self._sequential_unconditional__operand)) + ",not_taken=" + str(len(self.__not_taken)) + ",taken=" + str(len(self.__taken))
+    def check(self, n_instruction, n_operand, n_taken):
+        return len(self._sequential_unconditional__address) >= n_instruction and len(self._sequential_unconditional__operand) >= n_operand and len(self.__not_taken) >= n_taken and len(self.__taken) >= n_taken
+    def set_not_taken(self, address):
+        self.__not_taken.add(address)
+    def set_taken(self, address):
+        self.__taken.add(address)
+# Poxim-V register counter
+class register():
+    def __init__(self):
+        self.__counter = 0
+    def __str__(self):
+        return "counter=" + str(self.__counter)
+    def check(self, n_register):
+        return self.__counter >= n_register
+    def increment(self):
+        self.__counter += 1
+# Poxim-V no operand instruction
+class no_operand():
+    def __init__(self):
+        self.__address = set()
+    def __str__(self):
+        return "counter=" + str(len(self.__address))
+    def check(self, n_instruction):
+        return len(self.__address) >= n_instruction
+    def set_address(self, address):
+        self.__address.add(address)
+# Poxim-V trap event
+class trap:
+    def __init__(self):
+        self.__cause = set()
+        self.__epc = set()
+        self.__tval = set()
+    def __str__(self):
+        return "cause=" + str(len(self.__cause)) + ",epc=" + str(len(self.__epc)) + ",tval=" + str(len(self.__tval))
+    def check(self, n_cause, n_epc, n_tval):
+        return len(self.__cause) >= n_cause and len(self.__epc) >= n_epc and len(self.__tval) >= n_tval
+    def set_cause(self, cause):
+        self.__cause.add(cause)
+    def set_epc(self, epc):
+        self.__epc.add(epc)
+    def set_tval(self, tval):
+        self.__tval.add(tval)
+# Poxim-V cache monitor
+class cache:
+    def __init__(self):
+        self.__access = set()
+        self.__line = set()
+    def __str__(self):
+        return "access=" + str(len(self.__access)) + ",line=" + str(len(self.__line))
+    def check(self, n_access, n_line):
+        return len(self.__access) >= n_access and len(self.__line) >= n_line
+    def set_access(self, access):
+        self.__access.add(access)
+    def set_line(self, line):
+        self.__line.add(line)
 # Poxim-V version 1 constraints
 POXIMV1_N_INSTRUCTION = 5
 POXIMV1_N_OPERAND = 8
 POXIMV1_N_REGISTER = 13
+POXIMV1_N_TAKEN = 2
 # Poxim-V version 1 dictionary
 POXIMV1 = {
-    "lb": {
-        "address": set(),
-        "operand": set()
-    },
-    "lh": {
-        "address": set(),
-        "operand": set()
-    },
-    "lw": {
-        "address": set(),
-        "operand": set()
-    },
-    "lbu": {
-        "address": set(),
-        "operand": set()
-    },
-    "lhu": {
-        "address": set(),
-        "operand": set()
-    },
-    "sb": {
-        "address": set(),
-        "operand": set()
-    },
-    "sh": {
-        "address": set(),
-        "operand": set()
-    },
-    "sw": {
-        "address": set(),
-        "operand": set()
-    },
-    "slli": {
-        "address": set(),
-        "operand": set()
-    },
-    "srli": {
-        "address": set(),
-        "operand": set()
-    },
-    "srai": {
-        "address": set(),
-        "operand": set()
-    },
-    "sll": {
-        "address": set(),
-        "operand": set()
-    },
-    "srl": {
-        "address": set(),
-        "operand": set()
-    },
-    "sra": {
-        "address": set(),
-        "operand": set()
-    },
-    "slt": {
-        "address": set(),
-        "operand": set()
-    },
-    "sltu": {
-        "address": set(),
-        "operand": set()
-    },
-    "add": {
-        "address": set(),
-        "operand": set()
-    },
-    "sub": {
-        "address": set(),
-        "operand": set()
-    },
-    "and": {
-        "address": set(),
-        "operand": set()
-    },
-    "or": {
-        "address": set(),
-        "operand": set()
-    },
-    "xor": {
-        "address": set(),
-        "operand": set()
-    },
-    "mul": {
-        "address": set(),
-        "operand": set()
-    },
-    "mulh": {
-        "address": set(),
-        "operand": set()
-    },
-    "mulhsu": {
-        "address": set(),
-        "operand": set()
-    },
-    "mulhu": {
-        "address": set(),
-        "operand": set()
-    },
-    "div": {
-        "address": set(),
-        "operand": set()
-    },
-    "divu": {
-        "address": set(),
-        "operand": set()
-    },
-    "rem": {
-        "address": set(),
-        "operand": set()
-    },
-    "remu": {
-        "address": set(),
-        "operand": set()
-    },
-    "auipc": {
-        "address": set(),
-        "operand": set()
-    },
-    "lui": {
-        "address": set(),
-        "operand": set()
-    },
-    "addi": {
-        "address": set(),
-        "operand": set()
-    },
-    "andi": {
-        "address": set(),
-        "operand": set()
-    },
-    "slti": {
-        "address": set(),
-        "operand": set()
-    },
-    "sltiu": {
-        "address": set(),
-        "operand": set()
-    },
-    "ori": {
-        "address": set(),
-        "operand": set()
-    },
-    "xori": {
-        "address": set(),
-        "operand": set()
-    },
-    "beq": {
-        "address": set(),
-        "operand": set()
-    },
-    "bne": {
-        "address": set(),
-        "operand": set()
-    },
-    "blt": {
-        "address": set(),
-        "operand": set()
-    },
-    "bge": {
-        "address": set(),
-        "operand": set()
-    },
-    "bltu": {
-        "address": set(),
-        "operand": set()
-    },
-    "bgeu": {
-        "address": set(),
-        "operand": set()
-    },
-    "jalr": {
-        "address": set(),
-        "operand": set()
-    },
-    "jal": {
-        "address": set(),
-        "operand": set()
-    },
+    "lb": sequential_unconditional(),
+    "lh": sequential_unconditional(),
+    "lw": sequential_unconditional(),
+    "lbu": sequential_unconditional(),
+    "lhu": sequential_unconditional(),
+    "sb": sequential_unconditional(),
+    "sh": sequential_unconditional(),
+    "sw": sequential_unconditional(),
+    "slli": sequential_unconditional(),
+    "srli": sequential_unconditional(),
+    "srai": sequential_unconditional(),
+    "sll": sequential_unconditional(),
+    "srl": sequential_unconditional(),
+    "sra": sequential_unconditional(),
+    "slt": sequential_unconditional(),
+    "sltu": sequential_unconditional(),
+    "add": sequential_unconditional(),
+    "sub": sequential_unconditional(),
+    "and": sequential_unconditional(),
+    "or": sequential_unconditional(),
+    "xor": sequential_unconditional(),
+    "mul": sequential_unconditional(),
+    "mulh": sequential_unconditional(),
+    "mulhsu": sequential_unconditional(),
+    "mulhu": sequential_unconditional(),
+    "div": sequential_unconditional(),
+    "divu": sequential_unconditional(),
+    "rem": sequential_unconditional(),
+    "remu": sequential_unconditional(),
+    "auipc": sequential_unconditional(),
+    "lui": sequential_unconditional(),
+    "addi": sequential_unconditional(),
+    "andi": sequential_unconditional(),
+    "slti": sequential_unconditional(),
+    "sltiu": sequential_unconditional(),
+    "ori": sequential_unconditional(),
+    "xori": sequential_unconditional(),
+    "beq": conditional(),
+    "bne": conditional(),
+    "blt": conditional(),
+    "bge": conditional(),
+    "bltu": conditional(),
+    "bgeu": conditional(),
+    "jalr": sequential_unconditional(),
+    "jal": sequential_unconditional(),
     "register": {
-        "zero": 0,
-        "ra": 0,
-        "sp": 0,
-        "gp": 0,
-        "tp": 0,
-        "t0": 0,
-        "t1": 0,
-        "t2": 0,
-        "s0": 0,
-        "s1": 0,
-        "a0": 0,
-        "a1": 0,
-        "a2": 0,
-        "a3": 0,
-        "a4": 0,
-        "a5": 0,
-        "a6": 0,
-        "a7": 0,
-        "s2": 0,
-        "s3": 0,
-        "s4": 0,
-        "s5": 0,
-        "s6": 0,
-        "s7": 0,
-        "s8": 0,
-        "s9": 0,
-        "s10": 0,
-        "s11": 0,
-        "t3": 0,
-        "t4": 0,
-        "t5": 0,
-        "t6": 0
+        "zero": register(),
+        "ra": register(),
+        "sp": register(),
+        "gp": register(),
+        "tp": register(),
+        "t0": register(),
+        "t1": register(),
+        "t2": register(),
+        "s0": register(),
+        "s1": register(),
+        "a0": register(),
+        "a1": register(),
+        "a2": register(),
+        "a3": register(),
+        "a4": register(),
+        "a5": register(),
+        "a6": register(),
+        "a7": register(),
+        "s2": register(),
+        "s3": register(),
+        "s4": register(),
+        "s5": register(),
+        "s6": register(),
+        "s7": register(),
+        "s8": register(),
+        "s9": register(),
+        "s10": register(),
+        "s11": register(),
+        "t3": register(),
+        "t4": register(),
+        "t5": register(),
+        "t6": register()
     }
 }
-# Poxim-V version 1 checker
-def poximv1(data):
-    # Error status
-    error = False
+# Poxim-V version 2 constraints
+POXIMV2_N_TVAL = 1
+POXIMV2_N_CAUSE = 1
+POXIMV2_N_EPC = 3
+POXIMV2_N_CSR = 5
+POXIMV2_N_INSTRUCTION = 8
+POXIMV2_N_OPERAND = 13
+POXIMV2_N_REGISTER = 21
+POXIMV2_N_TAKEN = 4
+# Poxim-V version 2 dictionary
+POXIMV2 = {
+    "ecall": no_operand(),
+    "mret": no_operand(),
+    "csrrw": sequential_unconditional(),
+    "csrrs": sequential_unconditional(),
+    "csrrc": sequential_unconditional(),
+    "csrrwi": sequential_unconditional(),
+    "csrrsi": sequential_unconditional(),
+    "csrrci": sequential_unconditional(),
+    "instruction_fault": trap(),
+    "illegal_instruction": trap(),
+    "load_fault": trap(),
+    "store_fault": trap(),
+    "environment_call": trap(),
+    "software": trap(),
+    "timer": trap(),
+    "external": trap(),
+    "csr": {
+        "mstatus": register(),
+        "mie": register(),
+        "mtvec": register(),
+        "mepc": register(),
+        "mcause": register(),
+        "mtval": register(),
+        "mip": register()
+    }
+}
+# Poxim-V version 3 constraints
+POXIMV3_N_ACCESS = 128
+POXIMV3_N_LINE = 8
+# Poxim-V version 3 dictionary
+POXIMV3 = {
+    "drh": cache(),
+    "drm": cache(),
+    "dwh": cache(),
+    "dwm": cache(),
+    "irh": cache(),
+    "irm": cache()
+}
+# Process output data
+def process_data(constraints, data):
     # Iterating over instruction from output
     for instruction in data:
         # Splitting by space
-        all = instruction.split()
-        # Considering only instruction + operand format
-        if len(all) > 1:
-            # Retrieving data
-            address_mnemonic, operands = all[0], all[1]
-            address, mnemonic = address_mnemonic.split(":")
-            operand = operands.split(",")
-            # Adding instruction address tp set
-            POXIMV1[mnemonic]["address"].add(address)
-            # Iterating over operands
-            for value in operand:
-                # Adding operand value to set
-                POXIMV1[mnemonic]["operand"].add(value)
-                # Checking if operand is a register
-                if value in POXIMV1["register"]:
-                    # Incrementing register counter
-                    POXIMV1["register"][value] += 1
-    # Iterating over mnemonics excluding register entry
-    for mnemonic in { mnemonic: data for mnemonic, data in POXIMV1.items() if mnemonic != "register" }:
-        # Retrieving status
-        status = (len(POXIMV1[mnemonic]["address"]) >= POXIMV1_N_INSTRUCTION) and (len(POXIMV1[mnemonic]["operand"]) >= POXIMV1_N_OPERAND)
+        tokens = instruction.split()
+        # Retrieving data
+        address, mnemonic = tokens[0].split(":")
+        operand = tokens[1].split(",") if len(tokens) > 1 else ""
+        result = tokens[2] if len(tokens) > 2 else ""
+        if mnemonic in constraints["POXIMV"]:
+            # Retrieving mnemonic entry
+            entry = constraints["POXIMV"][mnemonic]
+            # Retrieving entry type
+            match entry:
+                # Conditional instruction
+                case conditional():
+                    # Retrieving branch status
+                    if "=0->" in result:
+                        entry.set_not_taken(address)
+                    elif "=1->" in result:
+                        entry.set_taken(address)
+                    # Setting instruction address
+                    entry.set_address(address)
+                    # Setting operand value to set
+                    for value in operand: entry.set_operand(value)
+                # Sequential/unconditional instruction
+                case sequential_unconditional():
+                    # Setting instruction address
+                    entry.set_address(address)
+                    # Setting operand value to set
+                    for value in operand: entry.set_operand(value)
+                # No operand instruction
+                case no_operand():
+                    # Setting instruction address
+                    entry.set_address(address)
+                # Trap event
+                case trap():
+                    # Retrieving results
+                    result, operand = operand, result
+                    entry.set_cause(result[0].split("=")[1])
+                    entry.set_epc(result[1].split("=")[1])
+                    entry.set_tval(result[2].split("=")[1])
+                # Cache monitor
+                case cache():
+                    # Setting cache address
+                    entry.set_access(operand[0])
+                    # Setting operand value to set
+                    entry.set_line(result.split(",")[0].split("=")[1])
+        # Iterating over values
+        for value in operand:
+            # Checking if operand is GPR
+            if value in constraints["POXIMV"]["register"]:
+                # Incrementing register counter
+                constraints["POXIMV"]["register"][value].increment()
+            # Checking if operand is CSR
+            if "csr" in constraints["POXIMV"] and value in constraints["POXIMV"]["csr"]:
+                # Incrementing register counter
+                constraints["POXIMV"]["csr"][value].increment()
+# Poxim-V coverage checker
+def coverage_checker(constraints, data):
+    # Setting error to false
+    error = False
+    # Processing output data
+    process_data(constraints, data)
+    # Iterating over mnemonics excluding csr, register and trap entries
+    for mnemonic in { mnemonic: data for mnemonic, data in constraints["POXIMV"].items() if mnemonic != "csr" and mnemonic != "register" }:
+        # Retrieving mnemonic entry
+        entry = constraints["POXIMV"][mnemonic]
+        # Retrieving entry type
+        match entry:
+            # Conditional instruction
+            case conditional():
+                status = entry.check(constraints["N_INSTRUCTION"], constraints["N_OPERAND"], constraints["N_TAKEN"])
+            # Sequential/unconditional instruction
+            case sequential_unconditional():
+                status = entry.check(constraints["N_INSTRUCTION"], constraints["N_OPERAND"])
+            # No operand instruction
+            case no_operand():
+                status = entry.check(constraints["N_INSTRUCTION"])
+            # Trap event
+            case trap():
+                status = entry.check(constraints["N_CAUSE"], constraints["N_EPC"], constraints["N_TVAL"])
+            # Cache monitor
+            case cache():
+                status = entry.check(constraints["N_ACCESS"], constraints["N_LINE"])
         # Outputting information on error
         if not status:
-            print("error: " + mnemonic.ljust(7) + "[counter=" + str(len(POXIMV1[mnemonic]["address"])) + ",#operand=" + str(len(POXIMV1[mnemonic]["operand"])) + "]")
+            print("error: " + mnemonic.ljust(20) + "[" + str(entry) + "]")
         # Updating error status
         error = error or not status
+    # Retrieving GPR and CSR entries
+    gpr_csr = constraints["POXIMV"]["register"] | constraints["POXIMV"]["csr"] if "csr" in constraints["POXIMV"] else { }
     # Iterating over registers
-    for name in POXIMV1["register"]:
-        # Retrieving status
-        status = (POXIMV1["register"][name] >= POXIMV1_N_REGISTER)
+    for name in gpr_csr:
+        # Retrieving entry
+        status = gpr_csr[name].check(constraints["N_CSR" if name in gpr_csr else "N_REGISTER"])
         # Outputting information on error
         if not status:
-            print("error: " + name.ljust(7) + "[counter=" + str(POXIMV1["register"][name]) + "]")
+            print("error: " + name.ljust(20) + "[" + str(gpr_csr[name]) + "]")
         # Updating error status
         error = error or not status
-    # Returning error status
-    return error
-# Poxim-V version 2 checker (TODO)
-def poximv2(data):
-    # Checking Poxim-V version 1 constraints
-    error = poximv1(data)
-    # Returning error status
-    return error
-# Poxim-V version 3 checker (TODO)
-def poximv3(data):
-    # Checking Poxim-V version 2 constraints
-    error = poximv2(data)
     # Returning error status
     return error
 # Poxim-V output compare
@@ -353,16 +392,16 @@ def main(argv):
     match poximv:
         # Poxim-V version 1
         case 1:
-            # Calling checker
-            error = poximv1(output)
+            # Calling coverage checker
+            error = coverage_checker({ "N_INSTRUCTION": POXIMV1_N_INSTRUCTION, "N_OPERAND": POXIMV1_N_OPERAND, "N_REGISTER": POXIMV1_N_REGISTER, "N_TAKEN": POXIMV1_N_TAKEN, "POXIMV": POXIMV1 }, output)
         # Poxim-V version 2
         case 2:
-            # Calling checker
-            error = poximv2(output)
+            # Calling coverage checker
+            error = coverage_checker({ "N_TVAL": POXIMV2_N_TVAL, "N_CAUSE": POXIMV2_N_CAUSE, "N_EPC": POXIMV2_N_EPC, "N_CSR": POXIMV2_N_CSR, "N_INSTRUCTION": POXIMV2_N_INSTRUCTION, "N_OPERAND": POXIMV2_N_OPERAND, "N_REGISTER": POXIMV2_N_REGISTER, "N_TAKEN": POXIMV2_N_TAKEN, "POXIMV": POXIMV1 | POXIMV2 }, output)
         # Poxim-V version 3
         case 3:
-            # Calling checker
-            error = poximv3(output)
+            # Calling coverage checker
+            error = coverage_checker({ "N_ACCESS": POXIMV3_N_ACCESS, "N_LINE": POXIMV3_N_LINE, "N_TVAL": POXIMV2_N_TVAL, "N_CAUSE": POXIMV2_N_CAUSE, "N_EPC": POXIMV2_N_EPC, "N_CSR": POXIMV2_N_CSR, "N_INSTRUCTION": POXIMV2_N_INSTRUCTION, "N_OPERAND": POXIMV2_N_OPERAND, "N_REGISTER": POXIMV2_N_REGISTER, "N_TAKEN": POXIMV2_N_TAKEN, "POXIMV": POXIMV1 | POXIMV2 | POXIMV3 }, output)
         # Comparing expected vs output
         case _:
             compare(expected, output)

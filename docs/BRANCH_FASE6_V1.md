@@ -407,13 +407,13 @@ Restam itens de infraestrutura/validacao, fora do escopo de instrucoes:
 - `BRANCH_FASE6_PLANO.md` — plano transformado neste documento (diffs:
   `ebreak` inline, `b_type_op`, JALR trace com `sum_pc`, regressao `.out`
   atualizada).
-- `PLANO_PROJETO.md` — Secao 6, Branch 6: **concluida** nesta fase; status
+- `PLANO_PROJETO_V1.md` — Secao 6, Branch 6: **concluida** nesta fase; status
   da tabela 6.1 atualizado (todas as branches ✅).
 - `OUTPUT` — linhas 46-54: template oficial dos 9 traces da Branch 6.
 - `tests/1_empty|1_factorial|1_mul_div_rem.{out,hex}` — **agora com diff
   identico** (marco do projeto).
 - `tests/b5_ls|b10_m.{out}` — regressao com `.out` regenerados (linha de
   `ebreak` inclusa).
-- `BRANCH_FASE2.md` — molde `write_trace`, imediatos B/J/I.
-- `BRANCH_FASE5.md` — Secao 12 registrava 0x63/0x67/0x6F/0x73 como pendente
+- `BRANCH_FASE2_V1.md` — molde `write_trace`, imediatos B/J/I.
+- `BRANCH_FASE5_V1.md` — Secao 12 registrava 0x63/0x67/0x6F/0x73 como pendente
   desta fase.

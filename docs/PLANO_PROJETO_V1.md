@@ -122,8 +122,8 @@ mypoxim-v/
 ├── poxim-v.ld                   ← linker script (ja existe)
 ├── poxim-v.s                    ← CRT startup (ja existe)
 ├── docs/                        ← plano e registros historicos das fases
-│   ├── PLANO_PROJETO.md
-│   └── BRANCH_FASE1.md ... BRANCH_FASE6.md
+│   ├── PLANO_PROJETO_V1.md
+│   └── BRANCH_FASE1_V1.md ... BRANCH_FASE6_V1.md
 ├── out/                         ← artefatos gerados localmente (ignorados pelo Git)
 │   ├── novo_v1.elf / .hex
 │   └── novo_v1.out               ← trace atual (601 linhas)
@@ -393,7 +393,7 @@ entrega); cada branch adiciona/altera o switch(opcode) e o trace.
 
 **Objetivo:** Estrutura de dados, parser hex, loop de execucao vazio.
 
-**Status:** Conforme documentado em `BRANCH_FASE1.md`.
+**Status:** Conforme documentado em `BRANCH_FASE1_V1.md`.
 
 **Conteudo:**
 - Alocacao de 32 KiB de memoria (`uint8_t*`)
@@ -411,7 +411,7 @@ entrega); cada branch adiciona/altera o switch(opcode) e o trace.
 montar imediatos dos 5 formatos e executar LUI e AUIPC como primeira
 execucao real.
 
-**Status:** Conforme documentado em `BRANCH_FASE2.md` (mescla das antigas
+**Status:** Conforme documentado em `BRANCH_FASE2_V1.md` (mescla das antigas
 Branches 2 e 3).
 
 **Dependencia:** Branch 1
@@ -450,7 +450,7 @@ sintetico (5 U-type) — diff identico.
 
 **Objetivo:** Operacoes imediatas: soma, AND, OR, XOR, comparacao, shifts.
 
-**Status:** Conforme documentado em `BRANCH_FASE3.md` (antiga Branch 4).
+**Status:** Conforme documentado em `BRANCH_FASE3_V1.md` (antiga Branch 4).
 
 **Dependencia:** Branch 2
 
@@ -490,7 +490,7 @@ Branches 5-6 de salto existirem).
 instrucoes da extensao M (RV32M), mescladas na mesma decodificacao do
 `case 0x33` (func7 = 0x01 diferencia as M dos R-type).
 
-**Status:** Conforme documentado em `BRANCH_FASE4.md` (mescla das antigas
+**Status:** Conforme documentado em `BRANCH_FASE4_V1.md` (mescla das antigas
 Branches 5 e 10).
 
 **Dependencia:** Branch 2
@@ -545,7 +545,7 @@ linhas) — diffs identicos.
 **Objetivo:** Leitura e escrita da memoria em 1, 2 ou 4 bytes (mesclas das
 antigas Branches 6 e 7).
 
-**Status:** Conforme documentado em `BRANCH_FASE5.md`.
+**Status:** Conforme documentado em `BRANCH_FASE5_V1.md`.
 
 **Dependencia:** Branch 2 (decodificador) + Branch 1 (memoria)
 
@@ -593,7 +593,7 @@ formato SW/LW validado cruzado com os `.out` oficiais do CRT.
 **Objetivo:** Desvios condicionais (6), saltos incondicionais com link (2)
 e parada por ebreak (mescla das antigas Branches 8, 9 e 11).
 
-**Status:** Conforme documentado em `BRANCH_FASE6.md` — ultima branch do
+**Status:** Conforme documentado em `BRANCH_FASE6_V1.md` — ultima branch do
 RV32IM.
 
 **Dependencia:** Branch 2 (imediatos B/J/I)
@@ -944,7 +944,7 @@ python3 poxim-v.py --poximv1 out/novo_v1.out
 ## Nota
 
 Este plano fornece a visao geral do projeto. Cada branch foi detalhada
-em um documento de conclusao separado (`BRANCH_FASE1.md` … `BRANCH_FASE6.md`)
+em um documento de conclusao separado (`BRANCH_FASE1_V1.md` … `BRANCH_FASE6_V1.md`)
 quando foi executada. As **6 branches de implementacao do simulador foram
 concluidas** (46 instrucoes RV32IM); os 3 testes oficiais passam com diff
 identico. O **programa de teste assembly** (Secao 7) foi montado em

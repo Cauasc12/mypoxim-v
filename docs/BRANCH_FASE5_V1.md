@@ -484,9 +484,9 @@ Formato de SW/LW do simulador confrontado com as linhas reais de
 - `BRANCH_FASE5_PLANO.md` — plano transformado neste documento (diffs:
   assinatura L/S, `.out` esperado corrigido, bounds/calloc registrados como
   riscos aceitos).
-- `PLANO_PROJETO.md` — Secao 6, Branch 5: **concluida** nesta fase.
-- `BRANCH_FASE2.md` — molde `write_trace`, decodificacao e imediatos.
-- `BRANCH_FASE4.md` — padrao de helpers (`write_trace_R`) e de teste
+- `PLANO_PROJETO_V1.md` — Secao 6, Branch 5: **concluida** nesta fase.
+- `BRANCH_FASE2_V1.md` — molde `write_trace`, decodificacao e imediatos.
+- `BRANCH_FASE4_V1.md` — padrao de helpers (`write_trace_R`) e de teste
   sintetico (`b10_m`).
 - `OUTPUT` — template oficial dos traces de load/store (coluna 38).
 - `tests/b5_ls.*` — teste sintetico gerado nesta fase.
