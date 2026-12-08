@@ -16,14 +16,7 @@ else
     exit 1
 fi
 
-gcc -Wall -Wextra -O3 projeto/cauacorumba_202500020539_poximv1.c -o out/simulador_v1
 gcc -Wall -Wextra -O3 projeto/cauacorumba_202500020539_poximv2.c -o out/simulador_v2
-
-for name in 1_empty 1_factorial 1_mul_div_rem; do
-    out/simulador_v1 "tests1/$name.hex" "out/${name}_v1.out"
-    cmp "tests1/$name.out" "out/${name}_v1.out"
-    echo "V1 $name: trace idêntico"
-done
 
 : > out/uart_vazia.in
 printf '%s' 'Poxim-V serially says: ' > out/uart_hello.in
@@ -43,15 +36,6 @@ for name in 2_exception 2_hello_world 2_software_interruption 2_timer 2_uart_int
     cmp "tests2/$name.out" "out/$name.out"
     echo "V2 $name: trace idêntico"
 done
-
-"$cross_gcc" -T poxim-v.ld -march=rv32imzicsr -mabi=ilp32 \
-    -nostartfiles -nostdlib -Wall -O3 -g \
-    poxim-v.s projeto/cauacorumba_202500020539_poximv1.s -o out/teste_v1.elf
-"$cross_objcopy" -j '.text*' -j '.rodata*' -j '.data*' -j '.bss*' \
-    -O verilog out/teste_v1.elf out/teste_v1.hex
-out/simulador_v1 out/teste_v1.hex out/teste_v1.out
-python3 poxim-v.py --poximv1 out/teste_v1.out
-echo 'V1: cobertura aprovada'
 
 "$cross_gcc" -T poxim-v.ld -march=rv32imzicsr -mabi=ilp32 \
     -nostartfiles -nostdlib -Wall -O3 -g \

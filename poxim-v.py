@@ -22,6 +22,8 @@
 
 # Command line argument parsing
 import argparse
+# Path library
+from pathlib import Path
 # Command line arguments
 import sys
 
@@ -297,7 +299,9 @@ def process_data(constraints, data):
                 # Incrementing register counter
                 constraints["POXIMV"]["csr"][value].increment()
 # Poxim-V coverage checker
-def coverage_checker(constraints, data):
+def coverage_checker(constraints, data, poximv):
+    # Coverage output
+    coverage_output = ""
     # Setting error to false
     error = False
     # Processing output data
@@ -323,9 +327,9 @@ def coverage_checker(constraints, data):
             # Cache monitor
             case cache():
                 status = entry.check(constraints["N_ACCESS"], constraints["N_LINE"])
-        # Outputting information on error
+        # Updating information on error
         if not status:
-            print("error: " + mnemonic.ljust(20) + "[" + str(entry) + "]")
+            coverage_output += "|" + ("error| " + mnemonic.ljust(20) + "[" + str(entry) + "]").ljust(112) + "|\n"
         # Updating error status
         error = error or not status
     # Retrieving GPR and CSR entries
@@ -336,25 +340,48 @@ def coverage_checker(constraints, data):
         status = gpr_csr[name].check(constraints["N_CSR" if name in gpr_csr else "N_REGISTER"])
         # Outputting information on error
         if not status:
-            print("error: " + name.ljust(20) + "[" + str(gpr_csr[name]) + "]")
+            coverage_output += "|" + ("error| " + name.ljust(20) + "[" + str(gpr_csr[name]) + "]").ljust(112) + "|\n"
         # Updating error status
         error = error or not status
+    # Checking for non empty output
+    if coverage_output:
+        # Outputting diff
+        print("\n " + "-" * 112 + " ")
+        print("|" + ("poximv" + str(poximv) + " coverage").center(112) + "|")
+        print(" " + "-" * 112 + " ")
+        print(coverage_output, end = "")
+        print(" " + "-" * 112 + " ")
     # Returning error status
     return error
 # Poxim-V output compare
-def compare(expected, output):
+def compare(expected, output, name_expected, name_output):
     # Difference counter
     counter = 0
-    # Retrieving minimum number of lines
-    n = min(len(expected), len(output))
+    # Diff output
+    diff_output = ""
+    # Retrieving maximum number of lines
+    n = max(len(expected), len(output))
     # Iterating over lines
     for i in range(n):
+        # Retrieving lines
+        expected_line = expected[i] if i < len(expected) else ""
+        output_line = output[i] if i < len(output) else ""
         # Checking for unexpected output
-        if expected[i].split() != output[i].split():
+        if expected_line.split() != output_line.split():
+            # Diff separator
+            diff = "<" if not output_line else ">" if not expected_line else "|"
             # Incrementing counter
             counter += 1
-            # Outputting error message
-            print("error: " + output[i].rstrip("\n"))
+            # Updating diff output
+            diff_output += "|" + str(i + 1).rjust(6) + "| " + expected_line.rstrip("\n").ljust(50)[:50] + " " + diff + " " + output_line.rstrip("\n").ljust(50)[:50] + " |\n"
+    # Checking for non empty output
+    if diff_output:
+        # Outputting diff
+        print("\n " + "-" * 112 + " ")
+        print("|" + ("diff -wy " + name_expected.replace("_golden", "") + " " + name_output).center(112) + "|")
+        print(" " + "-" * 112 + " ")
+        print(diff_output, end = "")
+        print(" " + "-" * 112 + " ")
     # Exiting with error if counter > 0
     exit(counter > 0)
 # Main function
@@ -393,18 +420,18 @@ def main(argv):
         # Poxim-V version 1
         case 1:
             # Calling coverage checker
-            error = coverage_checker({ "N_INSTRUCTION": POXIMV1_N_INSTRUCTION, "N_OPERAND": POXIMV1_N_OPERAND, "N_REGISTER": POXIMV1_N_REGISTER, "N_TAKEN": POXIMV1_N_TAKEN, "POXIMV": POXIMV1 }, output)
+            error = coverage_checker({ "N_INSTRUCTION": POXIMV1_N_INSTRUCTION, "N_OPERAND": POXIMV1_N_OPERAND, "N_REGISTER": POXIMV1_N_REGISTER, "N_TAKEN": POXIMV1_N_TAKEN, "POXIMV": POXIMV1 }, output, poximv)
         # Poxim-V version 2
         case 2:
             # Calling coverage checker
-            error = coverage_checker({ "N_TVAL": POXIMV2_N_TVAL, "N_CAUSE": POXIMV2_N_CAUSE, "N_EPC": POXIMV2_N_EPC, "N_CSR": POXIMV2_N_CSR, "N_INSTRUCTION": POXIMV2_N_INSTRUCTION, "N_OPERAND": POXIMV2_N_OPERAND, "N_REGISTER": POXIMV2_N_REGISTER, "N_TAKEN": POXIMV2_N_TAKEN, "POXIMV": POXIMV1 | POXIMV2 }, output)
+            error = coverage_checker({ "N_TVAL": POXIMV2_N_TVAL, "N_CAUSE": POXIMV2_N_CAUSE, "N_EPC": POXIMV2_N_EPC, "N_CSR": POXIMV2_N_CSR, "N_INSTRUCTION": POXIMV2_N_INSTRUCTION, "N_OPERAND": POXIMV2_N_OPERAND, "N_REGISTER": POXIMV2_N_REGISTER, "N_TAKEN": POXIMV2_N_TAKEN, "POXIMV": POXIMV1 | POXIMV2 }, output, poximv)
         # Poxim-V version 3
         case 3:
             # Calling coverage checker
-            error = coverage_checker({ "N_ACCESS": POXIMV3_N_ACCESS, "N_LINE": POXIMV3_N_LINE, "N_TVAL": POXIMV2_N_TVAL, "N_CAUSE": POXIMV2_N_CAUSE, "N_EPC": POXIMV2_N_EPC, "N_CSR": POXIMV2_N_CSR, "N_INSTRUCTION": POXIMV2_N_INSTRUCTION, "N_OPERAND": POXIMV2_N_OPERAND, "N_REGISTER": POXIMV2_N_REGISTER, "N_TAKEN": POXIMV2_N_TAKEN, "POXIMV": POXIMV1 | POXIMV2 | POXIMV3 }, output)
+            error = coverage_checker({ "N_ACCESS": POXIMV3_N_ACCESS, "N_LINE": POXIMV3_N_LINE, "N_TVAL": POXIMV2_N_TVAL, "N_CAUSE": POXIMV2_N_CAUSE, "N_EPC": POXIMV2_N_EPC, "N_CSR": POXIMV2_N_CSR, "N_INSTRUCTION": POXIMV2_N_INSTRUCTION, "N_OPERAND": POXIMV2_N_OPERAND, "N_REGISTER": POXIMV2_N_REGISTER, "N_TAKEN": POXIMV2_N_TAKEN, "POXIMV": POXIMV1 | POXIMV2 | POXIMV3 }, output, poximv)
         # Comparing expected vs output
         case _:
-            compare(expected, output)
+            compare(expected, output, Path(parser_args.expected).name, Path(parser_args.output).name)
     # Exiting with error status
     exit(error)
 # Main function entry

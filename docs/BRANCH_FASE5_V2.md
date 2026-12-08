@@ -3,8 +3,8 @@
 ## Visao Geral
 
 **Estado:** concluida. **Arquivo do simulador:**
-`projeto/cauacorumba_202500020539_poximv2.c`. A V1 original foi restaurada
-em `projeto/cauacorumba_202500020539_poximv1.c`.
+`projeto/cauacorumba_202500020539_poximv2.c`. A V1 deixou de ser mantida como arquivo separado e esta no historico do
+Git (commit `9a93226`).
 
 A UART fornece entrada e saida por MMIO. A escrita no transmissor gera um
 pedido quando a interrupcao de transmissao esta habilitada. O PLIC recebe

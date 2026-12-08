@@ -18,16 +18,20 @@
 
 Os documentos V1 registram o desenvolvimento na estrutura antiga. Onde
 aparecem `Projeto/` e `tests/`, use `projeto/` e `tests1/` na estrutura atual.
+Os arquivos da V1 não são mais mantidos separadamente; estão no histórico do
+Git (commit `9a93226`).
 Os comandos atuais de compilação e verificação estão no [README da raiz](../README.md).
 
 ## Materiais do professor
 
 `INFO`, `OUTPUT`, `TUTORIAL`, `Makefile`, `Makefile.toolchain`, `poxim-v.gdb`,
 `poxim-v.ld` e `poxim-v.s` estão na raiz. Os exemplos oficiais, com código,
-binário Verilog e trace esperado, estão em `tests1/` e `tests2/`.
+binário Verilog e trace esperado, estão em `tests1/` e `tests2/`. Os traces
+da V3 estão em `tests3/`; `profiling.c` e `pthread.c`, códigos de aula, estão
+em `apoio/`.
 
-`poxim-v.py` começou como material do professor e foi adaptado neste
-repositório para conferir a cobertura V2.
+`poxim-v.py` é o verificador de cobertura do professor, na versão de
+13/11/2026 (opções `--poximv1`, `--poximv2` e `--poximv3`).
 
 ## Manuais de referência
 

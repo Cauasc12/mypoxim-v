@@ -11,9 +11,9 @@ compila sem avisos e reproduz os cinco traces V2 e os tres V1. O assembly
 proprio da V2 passa no scanner `--poximv2` e terminou no QEMU/GDB. A
 submissao de 05/11/2026 foi aprovada pelo avaliador do site, sem erros. O
 [indice de implementacao](PLANO_IMPLEMENTACAO_V2.md) acompanha o estado das
-branches e aponta para o relatorio individual de cada uma. Os simuladores
-agora estao em arquivos separados: `poximv1.c` preserva a V1 original e
-`poximv2.c` contem a implementacao da V2.
+branches e aponta para o relatorio individual de cada uma. O `poximv2.c`
+contem a implementacao da V2 e substitui o simulador da V1, cujos arquivos
+estao no historico do Git (commit `9a93226`).
 
 As regras de cobertura abaixo foram conferidas no `poxim-v.py` publicado pelo
 professor em 14/10/2026. Os detalhes de execucao foram conferidos nos cinco
@@ -193,9 +193,7 @@ Inalterado em relacao a V1:
 ```
 mypoxim-v/
 ├── projeto/        ← entregas
-│   ├── cauacorumba_202500020539_poximv1.c   ← simulador original da V1
 │   ├── cauacorumba_202500020539_poximv2.c   ← simulador da V2
-│   ├── cauacorumba_202500020539_poximv1.s   ← programa de teste V1
 │   └── cauacorumba_202500020539_poximv2.s   ← programa de teste V2
 ├── poxim-v.py                   ← scanner validador (V1/V2/V3)
 ├── Makefile                     ← build oficial (QEMU/GDB)
@@ -214,10 +212,11 @@ mypoxim-v/
 │   └── BRANCH_FASE6_V2.md       ← relatorio de conclusao
 ├── tests1/                      ← exemplos oficiais da V1 (1_*.s/.hex/.out)
 ├── tests2/                      ← exemplos oficiais da V2 (2_*.s/.hex/.out)
+├── fixtures/                    ← terminal IN/OUT oficial (30 numeros)
 ├── out/                         ← artefatos gerados localmente (ignorados pelo Git)
 │   └── simulador_v2 / teste_v2.elf / .hex / .out
 ├── poxim-v/                     ← toolchain (fora do repositorio)
-└── scripts/verify.sh            ← opcional, a criar para automatizar validacao
+└── scripts/                     ← verify.sh e compare_qemu_trace.py
 ```
 
 ### Comandos de Build e Teste

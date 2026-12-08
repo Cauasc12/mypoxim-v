@@ -3,8 +3,8 @@
 O [plano geral](PLANO_PROJETO_V2.md) descreve os requisitos da V2. Cada
 branch possui seu proprio plano, transformado em relatorio no mesmo arquivo
 apos a conclusao. O simulador V2 esta em
-`projeto/cauacorumba_202500020539_poximv2.c`; a V1 original foi restaurada
-em `projeto/cauacorumba_202500020539_poximv1.c`.
+`projeto/cauacorumba_202500020539_poximv2.c`. A V1 deixou de ser mantida como arquivo separado e esta no historico do
+Git (commit `9a93226`).
 
 | Branch | Escopo | Estado | Documento |
 |---:|---|---|---|

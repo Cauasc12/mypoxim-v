@@ -8,7 +8,7 @@
 /*.tar.xz
 /*.tar.gz
 
-# Resultados gerados; os exemplos oficiais em tests1/ e tests2/ sao excecoes
+# Resultados gerados; os exemplos oficiais em tests1/, tests2/ e tests3/ sao excecoes
 /out/
 *.o
 *.elf
@@ -21,6 +21,7 @@
 !tests1/*.out
 !tests2/*.hex
 !tests2/*.out
+!tests3/*.out
 /meu_simulador
 /simulador_test
 /qemu.terminal.in

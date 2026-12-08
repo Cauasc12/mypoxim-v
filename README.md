@@ -1,7 +1,8 @@
 # Poxim-V — simulador RISC-V RV32IMZicsr
 
-Projeto acadêmico com simuladores em C e programas de teste em assembly para
-as versões 1 e 2 do Poxim-V. A V2 executa instruções RV32IMZicsr, gera o
+Projeto acadêmico com um simulador em C e um programa de teste em assembly
+para o Poxim-V. Cada versão estende a anterior; a V1 está no histórico do
+Git (commit `9a93226`) e a V3 está em preparação. A V2 executa instruções RV32IMZicsr, gera o
 trace especificado em `OUTPUT` e modela UART, CLINT, PLIC, exceções e
 interrupções. Seu programa assembly lê inteiros da UART, ordena-os e
 transmite a lista em ordem crescente.
@@ -10,17 +11,20 @@ transmite a lista em ordem crescente.
 
 | Caminho | Conteúdo |
 |---|---|
-| [`projeto/`](projeto/) | Os quatro arquivos de entrega: simulador e assembly de V1 e V2 |
-| [`tests1/`](tests1/) e [`tests2/`](tests2/) | Exemplos oficiais `.s`, `.hex` e `.out` das duas versões |
+| [`projeto/`](projeto/) | Simulador e assembly da versão atual (V2) |
+| [`tests1/`](tests1/) e [`tests2/`](tests2/) | Exemplos oficiais `.s`, `.hex` e `.out` das versões 1 e 2 |
+| [`tests3/`](tests3/) | Traces oficiais `.out` da versão 3 (os programas são os de `tests1/` e `tests2/`) |
 | [`fixtures/`](fixtures/) | Entrada e saída oficiais do terminal para o caso de 30 números |
-| [`scripts/verify.sh`](scripts/verify.sh) | Compilação, regressão dos exemplos e cobertura V1/V2 |
+| [`scripts/verify.sh`](scripts/verify.sh) | Compilação, regressão dos exemplos e cobertura V2 |
 | [`scripts/compare_qemu_trace.py`](scripts/compare_qemu_trace.py) | Comparação por operação entre o trace C e o log GDB/QEMU |
 | [`docs/`](docs/) | Planos, relatórios por fase e manuais RISC-V em PDF; veja o [índice](docs/README.md) |
+| [`apoio/`](apoio/) | Códigos de aula do professor (`profiling.c`, `pthread.c`), fora do simulador |
 | `out/` | Binários, traces e saídas gerados localmente; ignorados pelo Git |
 
 `INFO`, `OUTPUT`, `TUTORIAL`, `Makefile`, `Makefile.toolchain`, `poxim-v.gdb`,
-`poxim-v.ld` e `poxim-v.s` são materiais de apoio do professor. O
-`poxim-v.py` foi adaptado neste repositório para verificar a cobertura V2.
+`poxim-v.ld`, `poxim-v.s` e `poxim-v.py` são materiais de apoio do
+professor. O `poxim-v.py` é a versão de 13/11/2026, com as coberturas
+`--poximv1`, `--poximv2` e `--poximv3`.
 O toolchain local em `poxim-v/` também é ignorado pelo Git.
 
 ## Requisitos e verificação
@@ -35,9 +39,9 @@ Na raiz do repositório, execute:
 bash scripts/verify.sh
 ```
 
-O script compila as duas versões, compara os traces dos três exemplos V1 e
-dos cinco exemplos V2 com os `.out` oficiais, executa os programas assembly
-próprios e aplica os scanners `--poximv1` e `--poximv2`. Também verifica que
+O script compila o simulador, compara os traces dos três exemplos V1 e
+dos cinco exemplos V2 com os `.out` oficiais, executa o programa assembly
+próprio e aplica o scanner `--poximv2`. Também verifica que
 a saída UART do vetor de 30 números é idêntica à
 [`fixtures/terminal_professor.output`](fixtures/terminal_professor.output).
 

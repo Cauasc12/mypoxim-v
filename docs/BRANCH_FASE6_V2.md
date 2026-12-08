@@ -4,8 +4,8 @@
 
 **Estado:** concluida. **Programa:**
 `projeto/cauacorumba_202500020539_poximv2.s`. O simulador V2 esta em
-`projeto/cauacorumba_202500020539_poximv2.c`; a V1 original esta em
-`projeto/cauacorumba_202500020539_poximv1.c`.
+`projeto/cauacorumba_202500020539_poximv2.c`. A V1 deixou de ser mantida como arquivo separado e esta no historico do
+Git (commit `9a93226`).
 
 O programa V2 reutiliza a cobertura RV32IM do assembly V1, acrescenta as
 seis instrucoes CSR, exercita os sete CSRs e provoca os cinco tipos de
@@ -99,7 +99,6 @@ O historico do diagnostico esta em
 ## 4. Resultado do projeto
 
 As seis branches da V2 estao concluidas nos limites verificados pelos
-exemplos, pelo scanner publicado e pelo avaliador do site. O assembly V1
-original foi preservado;
-o novo programa V2 tem arquivo proprio e os simuladores C das duas versoes
-estao separados. Os artefatos gerados localmente ficam em `out/`.
+exemplos, pelo scanner publicado e pelo avaliador do site. O simulador e
+o assembly V2 substituem os da V1, cujos arquivos estao no historico do Git
+(commit `9a93226`). Os artefatos gerados localmente ficam em `out/`.
