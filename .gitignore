@@ -27,6 +27,12 @@
 /qemu.terminal.out
 *.log
 
+# Downloads originais do site; copias verificadas ficam em fixtures/
+/terminal.input
+/terminal.output
+/*.terminal
+/site/
+
 # Configuracao local do editor e do sistema
 /.vscode/
 __pycache__/

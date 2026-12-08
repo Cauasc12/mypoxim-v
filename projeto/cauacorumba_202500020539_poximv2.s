@@ -1,7 +1,8 @@
 #IA
-#GPT-6SOL["leia o poxim-v.py e implemente um assembly que cumpra todos os requisitos do V1 no .py e que siga a convenção da distribuição de registradores adotado pelo risc-v"]
+#GPT-6-SOL["leia o poxim-v.py e implemente um assembly que cumpra todos os requisitos do V1 no .py e que siga a convenção da distribuição de registradores adotado pelo risc-v"]
 #GPT-6.1-SOL["Adapte o teste assembly da V1 para a cobertura V2 do scanner: instrucoes CSR, oito eventos de trap, handlers, UART, PLIC e CLINT; compile e valide o trace."]
 #GPT-6.1-SOL["Analise o trace UART recebido do site, leia a contagem e os inteiros decimais com sinal, ordene os valores no assembly e transmita os inteiros ordenados; preserve o teste sem entrada para a cobertura V2."]
+#GPT-6.1-SOL["Ajuste a saida ordenada ao terminal OUT oficial, separando os inteiros por virgulas; leia o primeiro byte direto do RBR, sem consultar o LSR antes, e use um indicador de digito lido para distinguir entrada vazia de contagem zero, mantendo a saida 123 sem entrada e a cobertura V2."]
 
 # Poxim-V V2 coverage program. All control flow returns through the provided CRT.
 .option norvc
@@ -730,13 +731,13 @@ fetch_resume_8:
     csrw mie, zero
 
     # The first decimal number is the vector length. Read exactly that
-    # many signed 32-bit values, so EOF need not change the UART LSR.
+    # many signed 32-bit values. The first UART access is RBR; an empty
+    # input returns 0 and leaves the count at zero.
     li s10, 0x10000000
     la s0, uart_values
     li s1, 0
-    lbu t1, 5(s10)
-    andi t1, t1, 1
-    beq t1, zero, uart_sort_done
+    # s11 now marks whether the count contained a digit (including zero).
+    li s11, 0
 uart_read_count:
     lb t2, 0(s10)
     beq t2, zero, uart_count_done
@@ -748,9 +749,10 @@ uart_read_count:
     mul s1, s1, t3
     addi t2, t2, -48
     add s1, s1, t2
+    li s11, 1
     j uart_read_count
 uart_count_separator:
-    beq s1, zero, uart_read_count
+    beq s11, zero, uart_read_count
 uart_count_done:
     li t3, 256
     bgeu t3, s1, uart_count_valid
@@ -842,12 +844,12 @@ uart_sort_done:
     csrw mie, t1
     csrsi mstatus, 8
     li s9, 0
-    beq s1, zero, uart_fallback_output
+    beq s11, zero, uart_fallback_output
     li s2, 0
 uart_print_value:
     bgeu s2, s1, uart_print_newline
     beq s2, zero, uart_print_no_space
-    li a0, ' '
+    li a0, ','
     call uart_putc
 uart_print_no_space:
     slli t3, s2, 2

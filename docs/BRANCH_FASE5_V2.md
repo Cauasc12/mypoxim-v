@@ -19,7 +19,7 @@ branches anteriores.
 | `0x10000000`, leitura | RBR | devolve e consome o proximo byte de `uart_rx`; devolve zero ao fim do arquivo |
 | `0x10000000`, escrita | THR | escreve o byte menos significativo em `uart_tx` |
 | `0x10000001` | IER | guarda as habilitacoes; o bit 1 habilita o pedido de transmissao |
-| `0x10000002`, leitura | IIR | `0x01` sem pedido local, `0x02` com pedido de transmissao pendente |
+| `0x10000002`, leitura | IIR | `0x02` com indicacao de transmissor vazio pendente, `0x01` sem ela; a leitura limpa a indicacao |
 | `0x10000005`, leitura | LSR | `0x61` com dado disponivel para recepcao, `0x60` com entrada vazia |
 
 O arquivo de entrada e aberto em `argv[3]`, o de saida em `argv[4]`. O
@@ -36,7 +36,7 @@ O modelo implementa a fonte 10 (UART) nos registradores de 32 bits:
 | Endereco | Estado/acao |
 |---|---|
 | `0x0c000028` | prioridade da fonte 10 |
-| `0x0c001000` | bits de pendencia; bit 10 representa a UART |
+| `0x0c001000` | bits de pendencia; bit 10 representa a UART; escritas sao ignoradas |
 | `0x0c002000` | bits de habilitacao; bit 10 representa a UART |
 | `0x0c200000` | threshold do contexto |
 | `0x0c200004`, leitura | claim: devolve 10, limpa sua pendencia e marca atendimento, ou devolve 0 |
@@ -92,7 +92,29 @@ eventos `>interrupt:external`, um depois de cada byte. Cada claim devolveu
 a fonte 10; o handler completou o atendimento e retornou por `mret`, sem
 perda ou repeticao de pedidos no exemplo.
 
-## 4. Proxima branch
+## 4. Ajuste da interrupcao de transmissao
+
+Apos a conclusao da Branch 6, o modelo da UART e do PLIC foi ajustado
+(marcado com `#IA` no arquivo C):
+
+- A indicacao de transmissor vazio no IIR (`uart_iir_tx_pending`) ficou
+  separada do pedido enviado ao PLIC (`uart_tx_int_pending`). Ela e ativada
+  por uma escrita em THR com `IER & 0x02` e quando o bit 1 do IER passa de 0
+  para 1; e desativada pela leitura do IIR ou quando o bit 1 do IER e
+  zerado.
+- `uart_tx_irq_asserted` registra que a UART entregou um pedido ao PLIC. O
+  MEIP so e sinalizado enquanto esse pedido estiver ativo, e o claim da
+  fonte 10 o encerra.
+- O registrador de pendencia do PLIC passou a ser somente leitura para o
+  programa; a pendencia muda apenas pelo pedido da UART e pelo claim.
+
+Os oito exemplos publicados continuaram com traces identicos, e o programa
+proprio continuou passando no scanner e produzindo a saida oficial. Nesses
+casos o trace e o mesmo da versao anterior do simulador; o ajuste altera
+apenas programas que leem o IIR, mudam o IER depois de transmitir ou
+escrevem na pendencia do PLIC.
+
+## 5. Proxima branch
 
 A Branch 6 cria o assembly proprio da V2 e valida sua cobertura com
 `poxim-v.py --poximv2`. Os oito exemplos oficiais validam o simulador

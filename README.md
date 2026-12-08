@@ -12,9 +12,10 @@ transmite a lista em ordem crescente.
 |---|---|
 | [`projeto/`](projeto/) | Os quatro arquivos de entrega: simulador e assembly de V1 e V2 |
 | [`tests1/`](tests1/) e [`tests2/`](tests2/) | Exemplos oficiais `.s`, `.hex` e `.out` das duas versões |
-| [`fixtures/`](fixtures/) | Entrada local reconstruída de 30 números e saída ordenada correspondente |
+| [`fixtures/`](fixtures/) | Entrada e saída oficiais do terminal para o caso de 30 números |
 | [`scripts/verify.sh`](scripts/verify.sh) | Compilação, regressão dos exemplos e cobertura V1/V2 |
-| [`docs/`](docs/) | Planos, relatórios por fase e PDFs de referência; veja o [índice](docs/README.md) |
+| [`scripts/compare_qemu_trace.py`](scripts/compare_qemu_trace.py) | Comparação por operação entre o trace C e o log GDB/QEMU |
+| [`docs/`](docs/) | Planos, relatórios por fase e manuais RISC-V em PDF; veja o [índice](docs/README.md) |
 | `out/` | Binários, traces e saídas gerados localmente; ignorados pelo Git |
 
 `INFO`, `OUTPUT`, `TUTORIAL`, `Makefile`, `Makefile.toolchain`, `poxim-v.gdb`,
@@ -38,7 +39,7 @@ O script compila as duas versões, compara os traces dos três exemplos V1 e
 dos cinco exemplos V2 com os `.out` oficiais, executa os programas assembly
 próprios e aplica os scanners `--poximv1` e `--poximv2`. Também verifica que
 a saída UART do vetor de 30 números é idêntica à
-[`fixtures/vetor30_ordenado.txt`](fixtures/vetor30_ordenado.txt).
+[`fixtures/terminal_professor.output`](fixtures/terminal_professor.output).
 
 Para usar somente o simulador V2 após a verificação:
 
@@ -55,25 +56,42 @@ O assembly em
 [`projeto/cauacorumba_202500020539_poximv2.s`](projeto/cauacorumba_202500020539_poximv2.s)
 lê primeiro a quantidade de elementos e depois essa quantidade de inteiros
 decimais com sinal. A saída contém os números em ordem crescente, separados
-por espaços e terminados por uma quebra de linha. Sem dados na UART, o
+por vírgulas e terminados por uma quebra de linha. Sem dados na UART, o
 programa transmite `123` para exercitar as interrupções de transmissão.
 
-A entrada de 30 números em `fixtures/` foi **reconstruída a partir de um
-trace**, pois o terminal IN exato do site ainda não foi divulgado. Ela serve
-para um teste local reproduzível e não é apresentada como entrada oficial.
-Com essa entrada, simulador e QEMU/GDB transmitiram os mesmos 334 bytes. A
-comparação final com o site permanece pendente até a divulgação do terminal
-IN. Os `.out` baixados do site e os traces locais ficam em `out/`, fora do
+A entrada oficial de 30 números em `fixtures/` é byte a byte igual à que
+havia sido reconstruída a partir do trace. O terminal OUT divulgado pelo
+professor usa vírgulas; a versão anterior do assembly transmitia espaços.
+O caso e o diagnóstico do trace estão em
+[`docs/ANALISE_TERMINAL_OFICIAL.md`](docs/ANALISE_TERMINAL_OFICIAL.md).
+Os arquivos baixados do site (em `site/`) e os traces locais ficam fora do
 controle de versão.
 
 ## Estado da validação
 
-Em 27/10/2026, o simulador V2 produziu traces idênticos aos oito `.out`
+Em 28/10/2026, o simulador V2 produziu traces idênticos aos oito `.out`
 oficiais (três da V1 e cinco da V2), e ambos os programas próprios passaram
 nos respectivos scanners. Os oito exemplos foram executados no QEMU/GDB;
 suas saídas UART coincidiram com as do simulador. No exemplo `2_exception`,
 o QEMU registra um `mtval` diferente do `.out` publicado para uma instrução
-ilegal. O simulador segue o `.out` publicado nesse caso. Para os dois fetch
-faults do programa próprio, o simulador usa `mtval=0`, de acordo com a
-correção confirmada pelo log mais recente do site; o QEMU registra os PCs
-inválidos.
+ilegal. O simulador segue o `.out` publicado nesse caso. Em 31/10/2026,
+os dois fetch faults do programa próprio foram ajustados para registrar
+em `mtval` o PC inválido (4 e 8), como no QEMU. A comparação por operação
+com o QEMU passou sem diferenças de GPR, CSR, endereços de memória, traps
+ou saída UART.
+
+No reteste completo de 31/10/2026, os oito exemplos publicados continuaram
+idênticos aos respectivos `.out`, e todos encerraram no QEMU com a mesma
+saída UART. A comparação de estados com o QEMU encontrou duas diferenças
+nos exemplos: `2_exception` registra `mtval=0xf0c0f0fe` no `.out` oficial,
+mas `0x0000f0fe` no QEMU; `2_uart_interruption` registra pendência PLIC
+`0` no `.out` oficial, mas `0x400` no QEMU antes da transmissão. Os
+assemblies próprios V1 e V2 não apresentaram diferenças de estado nessa
+comparação, inclusive com a entrada oficial de 30 números.
+
+A submissão da V2 ao site em 05/11/2026 terminou com sucesso e sem linhas
+`error:` no log. O trace e a saída UART baixados são idênticos byte a byte
+aos gerados localmente com a entrada oficial. Depois disso, o modelo da
+interrupção de transmissão da UART e do PLIC foi ajustado
+([Branch 5](docs/BRANCH_FASE5_V2.md#4-ajuste-da-interrupcao-de-transmissao));
+os oito exemplos e o caso de 30 números continuam com traces idênticos.

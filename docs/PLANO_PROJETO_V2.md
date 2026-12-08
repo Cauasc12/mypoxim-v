@@ -8,7 +8,8 @@
 
 **Estado atual:** as seis branches foram concluidas. O simulador em C
 compila sem avisos e reproduz os cinco traces V2 e os tres V1. O assembly
-proprio da V2 passa no scanner `--poximv2` e terminou no QEMU/GDB. O
+proprio da V2 passa no scanner `--poximv2` e terminou no QEMU/GDB. A
+submissao de 05/11/2026 foi aprovada pelo avaliador do site, sem erros. O
 [indice de implementacao](PLANO_IMPLEMENTACAO_V2.md) acompanha o estado das
 branches e aponta para o relatorio individual de cada uma. Os simuladores
 agora estao em arquivos separados: `poximv1.c` preserva a V1 original e

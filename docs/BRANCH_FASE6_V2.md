@@ -27,13 +27,18 @@ tabela de vetores e encerra a execucao no `ebreak` de semihosting.
   menos tres EPCs estaticos diferentes.
 - O programa le primeiro a quantidade de elementos pela UART e depois essa
   quantidade de inteiros decimais com sinal. Ordena os valores numericamente
-  em ordem crescente e transmite os inteiros separados por espacos, com uma
+  em ordem crescente e transmite os inteiros separados por virgulas, com uma
   quebra de linha final. Sem entrada, usa `123` para manter a cobertura das
-  tres interrupcoes externas. A entrada local com 30 valores foi reconstruida
-  do trace; o terminal IN exato do site ainda nao foi divulgado.
+  tres interrupcoes externas. A entrada de 30 valores antes reconstruida do
+  trace foi confirmada byte a byte pelo terminal IN oficial.
 - A UART e configurada antes de habilitar a fonte no PLIC, conforme o
   exemplo do professor. Assim nao ha uma interrupcao inicial por
   transmissor vazio no QEMU.
+- O primeiro acesso a UART e uma leitura direta de RBR, sem consulta previa
+  a LSR, como no exemplo `2_hello_world`. Entrada vazia devolve zero em RBR.
+  O registrador `s11` indica se a contagem teve algum digito: sem digito,
+  o programa transmite `123`; com contagem `0`, transmite apenas a quebra
+  de linha.
 
 ## 2. Cobertura observada
 
@@ -82,15 +87,19 @@ os tres V1 tiveram diff integral identico com o simulador. O programa
 proprio foi executado tambem pelo QEMU/GDB do professor antes da rotina
 de ordenacao numerica: seus 29 eventos tiveram a mesma sequencia de causa,
 EPC e TVAL que o simulador. Com a rotina atual e entrada vazia, o simulador
-preserva a saida `123`. Com os 30 inteiros recuperados do trace do site,
-o simulador terminou e produziu a mesma ordenacao que uma verificacao
-independente. O QEMU/GDB tambem chegou ao encerramento e transmitiu os
-mesmos 334 bytes para esse vetor. Falta uma nova execucao no simulador de
-referencia do site.
+preserva a saida `123`. Com a entrada oficial de 30 inteiros, o simulador
+terminou e transmitiu exatamente os 334 bytes esperados pelo professor.
+As submissoes de 28/10 divergiam do avaliador do site na primeira leitura
+de RBR. A submissao de 05/11/2026 terminou com sucesso e sem linhas
+`error:`. O `.out` e o `.terminal` dessa submissao, em `site/`, sao
+identicos ao trace e a saida UART gerados localmente com a entrada oficial.
+O historico do diagnostico esta em
+[ANALISE_TERMINAL_OFICIAL.md](ANALISE_TERMINAL_OFICIAL.md).
 
 ## 4. Resultado do projeto
 
 As seis branches da V2 estao concluidas nos limites verificados pelos
-exemplos e pelo scanner publicado. O assembly V1 original foi preservado;
+exemplos, pelo scanner publicado e pelo avaliador do site. O assembly V1
+original foi preservado;
 o novo programa V2 tem arquivo proprio e os simuladores C das duas versoes
 estao separados. Os artefatos gerados localmente ficam em `out/`.

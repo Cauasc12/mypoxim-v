@@ -64,7 +64,7 @@ python3 poxim-v.py --poximv2 out/teste_v2.out
 echo 'V2 sem entrada: cobertura aprovada'
 
 out/simulador_v2 out/teste_v2.hex out/site_vector_ordenado.out \
-    fixtures/vetor30_reconstruido.in out/site_vector_ordenado.tx
+    fixtures/terminal_professor.input out/site_vector_ordenado.tx
 python3 poxim-v.py --poximv2 out/site_vector_ordenado.out
-cmp fixtures/vetor30_ordenado.txt out/site_vector_ordenado.tx
-echo 'V2 com 30 valores: cobertura e saída ordenada aprovadas'
+cmp fixtures/terminal_professor.output out/site_vector_ordenado.tx
+echo 'V2 com 30 valores: cobertura e saída oficial aprovadas'

@@ -44,8 +44,8 @@ Como a checagem usa `continue`, o chamador soma 4 ao retorno
 `destination - 4` de `raise_trap()` para entrar no endereco correto.
 
 Quando os dois pedidos estao habilitados, software e atendido primeiro.
-A ordem esta de acordo com a prioridade M-mode da referencia local
-`docs/riscv-priv-isa-asciidoc.pdf`: MEI, MSI, MTI. A interrupcao externa
+A ordem esta de acordo com a prioridade M-mode do manual privilegiado:
+MEI, MSI, MTI. A interrupcao externa
 MEI sera acrescentada antes dessas duas na Branch 5.
 
 ## 3. Validacao

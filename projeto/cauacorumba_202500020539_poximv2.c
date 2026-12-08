@@ -26,11 +26,13 @@ static uint32_t plic_acess_validation(uint32_t adress, uint32_t size);
 
 static uint32_t uart_acess_validation(uint32_t adress, uint32_t size);
 
-static uint32_t mem_read(uint8_t *mem, uint32_t adress, uint32_t size, uint32_t *value, uint32_t *msip, uint64_t *mtime, uint64_t *mtimecmp, FILE *uart_rx, int *uart_next_rx, uint8_t *uart_ier, uint8_t *uart_tx_int_pending, uint32_t *plic_priority, uint32_t *plic_pending, uint32_t *plic_enable, uint32_t *plic_threshold, uint32_t *plic_in_service);
+//#IA
+//#GPT-6.1-SOL["Ajuste a interrupcao de transmissao da UART no simulador: separe a indicacao de THR vazio no IIR da requisicao enviada ao PLIC, limpe o IIR na leitura, sinalize o IIR ao habilitar a interrupcao no IER, ignore escritas no registrador de pendencia do PLIC e so ative o MEIP enquanto a requisicao da UART estiver ativa, mantendo os traces oficiais identicos."]
+static uint32_t mem_read(uint8_t *mem, uint32_t adress, uint32_t size, uint32_t *value, uint32_t *msip, uint64_t *mtime, uint64_t *mtimecmp, FILE *uart_rx, int *uart_next_rx, uint8_t *uart_ier, uint8_t *uart_iir_tx_pending, uint32_t *plic_priority, uint32_t *plic_pending, uint32_t *plic_enable, uint32_t *plic_threshold, uint32_t *plic_in_service, uint8_t *uart_tx_irq_asserted);
 
-static uint32_t mem_write(uint8_t *mem, uint32_t adress, uint32_t size, uint32_t value, uint32_t *msip, uint64_t *mtime, uint64_t *mtimecmp, FILE *uart_tx, uint8_t *uart_ier, uint8_t *uart_tx_int_pending, uint32_t *plic_priority, uint32_t *plic_pending, uint32_t *plic_enable, uint32_t *plic_threshold, uint32_t *plic_in_service);
+static uint32_t mem_write(uint8_t *mem, uint32_t adress, uint32_t size, uint32_t value, uint32_t *msip, uint64_t *mtime, uint64_t *mtimecmp, FILE *uart_tx, uint8_t *uart_ier, uint8_t *uart_tx_int_pending, uint8_t *uart_iir_tx_pending, uint32_t *plic_priority, uint32_t *plic_enable, uint32_t *plic_threshold, uint32_t *plic_in_service);
 
-static void update_mip(uint32_t *mip, uint32_t msip, uint64_t mtime, uint64_t mtimecmp, uint32_t *plic_priority, uint32_t *plic_pending, uint32_t *plic_enable, uint32_t *plic_threshold, uint32_t *plic_in_service);
+static void update_mip(uint32_t *mip, uint32_t msip, uint64_t mtime, uint64_t mtimecmp, uint32_t *plic_priority, uint32_t *plic_pending, uint32_t *plic_enable, uint32_t *plic_threshold, uint32_t *plic_in_service, uint8_t uart_tx_irq_asserted);
 
 static void write_trace(FILE *output, uint32_t pc, const char* operation, const char* operands, const char* result);
 
@@ -142,6 +144,8 @@ int main(int argc, char* argv[]) {
 	int uart_next_rx = fgetc(uart_rx);
 	uint8_t uart_ier = 0;
 	uint8_t uart_tx_int_pending = 0;
+	uint8_t uart_iir_tx_pending = 0;
+	uint8_t uart_tx_irq_asserted = 0;
 
 	//PLIC variables
 	uint32_t plic_priority = 0;
@@ -172,7 +176,7 @@ int main(int argc, char* argv[]) {
 			byte = strtol(token, NULL, 16);
 			
 
-			if(!mem_acess_validation(adress, 1) || !mem_write(mem, adress, 1, byte, &msip, &mtime, &mtimecmp, uart_tx, &uart_ier, &uart_tx_int_pending, &plic_priority, &plic_pending, &plic_enable, &plic_threshold, &plic_in_service)){
+			if(!mem_acess_validation(adress, 1) || !mem_write(mem, adress, 1, byte, &msip, &mtime, &mtimecmp, uart_tx, &uart_ier, &uart_tx_int_pending, &uart_iir_tx_pending, &plic_priority, &plic_enable, &plic_threshold, &plic_in_service)){
     			fprintf(stderr, "Error: Memory access out of bounds.\n");
 				fclose(input);
 				fclose(output);
@@ -192,11 +196,12 @@ int main(int argc, char* argv[]) {
 		//delivering the uart request for plic
 		if(uart_tx_int_pending){
 			plic_pending = plic_pending | 1UL << 10;
+			uart_tx_irq_asserted = 1;
 			uart_tx_int_pending = 0;
 		}
 
 		//updating mip
-		update_mip(&csr_values[6], msip, mtime, mtimecmp, &plic_priority, &plic_pending, &plic_enable, &plic_threshold, &plic_in_service);
+		update_mip(&csr_values[6], msip, mtime, mtimecmp, &plic_priority, &plic_pending, &plic_enable, &plic_threshold, &plic_in_service, uart_tx_irq_asserted);
 
 		//mie masks
 		const uint32_t mie_mask = 1Ul << 3;
@@ -226,7 +231,7 @@ int main(int argc, char* argv[]) {
 		//reading instruction from memory
 		uint32_t instruction = 0;
 		
-		if(!mem_acess_validation(pc, 4) || !mem_read(mem, pc, 4, &instruction, &msip, &mtime, &mtimecmp, uart_rx, &uart_next_rx, &uart_ier, &uart_tx_int_pending, &plic_priority, &plic_pending, &plic_enable, &plic_threshold, &plic_in_service)){	
+		if(!mem_acess_validation(pc, 4) || !mem_read(mem, pc, 4, &instruction, &msip, &mtime, &mtimecmp, uart_rx, &uart_next_rx, &uart_ier, &uart_iir_tx_pending, &plic_priority, &plic_pending, &plic_enable, &plic_threshold, &plic_in_service, &uart_tx_irq_asserted)){	
 			pc = raise_trap(output, csr_values, pc, 1, 0) + 4;
 			continue;
 		}
@@ -462,7 +467,7 @@ int main(int argc, char* argv[]) {
 					break;
 				}
 
-				if(!mem_read(mem, adress, size, &value, &msip, &mtime, &mtimecmp, uart_rx, &uart_next_rx, &uart_ier, &uart_tx_int_pending, &plic_priority, &plic_pending, &plic_enable, &plic_threshold, &plic_in_service)){
+				if(!mem_read(mem, adress, size, &value, &msip, &mtime, &mtimecmp, uart_rx, &uart_next_rx, &uart_ier, &uart_iir_tx_pending, &plic_priority, &plic_pending, &plic_enable, &plic_threshold, &plic_in_service, &uart_tx_irq_asserted)){
 					pc = raise_trap(output, csr_values, pc, 5, adress);
 					break;
 				}
@@ -602,7 +607,7 @@ int main(int argc, char* argv[]) {
 					break;
 				}
 
-				if(!mem_write(mem, adress, size, value, &msip, &mtime, &mtimecmp, uart_tx, &uart_ier, &uart_tx_int_pending, &plic_priority, &plic_pending, &plic_enable, &plic_threshold, &plic_in_service)){
+				if(!mem_write(mem, adress, size, value, &msip, &mtime, &mtimecmp, uart_tx, &uart_ier, &uart_tx_int_pending, &uart_iir_tx_pending, &plic_priority, &plic_enable, &plic_threshold, &plic_in_service)){
 					pc = raise_trap(output, csr_values, pc, 7, adress);
 					break;
 				}
@@ -1050,8 +1055,8 @@ static uint32_t uart_acess_validation(uint32_t adress, uint32_t size){
 
 static uint32_t mem_read(uint8_t *mem, uint32_t adress, uint32_t size, uint32_t *value, 
 						uint32_t *msip, uint64_t *mtime, uint64_t *mtimecmp, 
-						FILE *uart_rx, int *uart_next_rx, uint8_t *uart_ier, uint8_t *uart_tx_int_pending, uint32_t *plic_priority, 
-						uint32_t *plic_pending, uint32_t *plic_enable, uint32_t *plic_threshold, uint32_t *plic_in_service){
+						FILE *uart_rx, int *uart_next_rx, uint8_t *uart_ier, uint8_t *uart_iir_tx_pending, uint32_t *plic_priority, 
+						uint32_t *plic_pending, uint32_t *plic_enable, uint32_t *plic_threshold, uint32_t *plic_in_service, uint8_t *uart_tx_irq_asserted){
 	
 	if(mem_acess_validation(adress, size)){
 	*value = 0;
@@ -1089,7 +1094,8 @@ static uint32_t mem_read(uint8_t *mem, uint32_t adress, uint32_t size, uint32_t 
 				return 1;
 			//IIR
 			case 0x10000002:{
-				*value = *uart_tx_int_pending == 0 ? 0x01 : 0x02; 
+				*value = *uart_iir_tx_pending ? 0x02 : 0x01;
+				*uart_iir_tx_pending = 0;
 				return 1;
 			}
 			//LSRR
@@ -1128,6 +1134,7 @@ static uint32_t mem_read(uint8_t *mem, uint32_t adress, uint32_t size, uint32_t 
 					
 					*value = 10;
 					*plic_pending = *plic_pending & ~uart_mask;
+					*uart_tx_irq_asserted = 0;
 					*plic_in_service = 1;
 				}
 				return 1;
@@ -1142,8 +1149,8 @@ static uint32_t mem_read(uint8_t *mem, uint32_t adress, uint32_t size, uint32_t 
 
 static uint32_t mem_write(uint8_t *mem, uint32_t adress, uint32_t size, uint32_t value,
 						uint32_t *msip, uint64_t *mtime, uint64_t *mtimecmp, 
-						FILE *uart_tx, uint8_t *uart_ier, uint8_t *uart_tx_int_pending, uint32_t *plic_priority, 
-						uint32_t *plic_pending, uint32_t *plic_enable, uint32_t *plic_threshold, uint32_t *plic_in_service){
+						FILE *uart_tx, uint8_t *uart_ier, uint8_t *uart_tx_int_pending, uint8_t *uart_iir_tx_pending, 
+						uint32_t *plic_priority, uint32_t *plic_enable, uint32_t *plic_threshold, uint32_t *plic_in_service){
 	
 	if(mem_acess_validation(adress, size)){
 		for(uint8_t i = 0; i < size; i++){
@@ -1182,9 +1189,17 @@ static uint32_t mem_write(uint8_t *mem, uint32_t adress, uint32_t size, uint32_t
 				}
 				if(*uart_ier & 0x02){
 					*uart_tx_int_pending = 1;
+					*uart_iir_tx_pending = 1;
 				}
 				return 1;
-			case 0x10000001: *uart_ier = value & 0xFF; 
+			case 0x10000001:
+				if((value & 0x02) && !(*uart_ier & 0x02)){
+					*uart_iir_tx_pending = 1;
+				}
+				if(!(value & 0x02)){
+					*uart_iir_tx_pending = 0;
+				}
+				*uart_ier = value & 0xFF;
 				return 1;
 		}
 		return 0;
@@ -1198,7 +1213,6 @@ static uint32_t mem_write(uint8_t *mem, uint32_t adress, uint32_t size, uint32_t
 				return 1;
 			//pending
 			case 0x0c001000:
-				*plic_pending = value;
 				return 1;
 			//enable
 			case 0x0c002000:
@@ -1223,7 +1237,7 @@ static uint32_t mem_write(uint8_t *mem, uint32_t adress, uint32_t size, uint32_t
 }
 
 static void update_mip(uint32_t *mip, uint32_t msip, uint64_t mtime, uint64_t mtimecmp,uint32_t *plic_priority, 
-						uint32_t *plic_pending, uint32_t *plic_enable, uint32_t *plic_threshold, uint32_t *plic_in_service){
+						uint32_t *plic_pending, uint32_t *plic_enable, uint32_t *plic_threshold, uint32_t *plic_in_service, uint8_t uart_tx_irq_asserted){
 	const uint32_t msip_mask = 1UL << 3;
 	const uint32_t mtip_mask = 1UL << 7;
 	const uint32_t meip_mask = 1UL << 11;
@@ -1231,7 +1245,7 @@ static void update_mip(uint32_t *mip, uint32_t msip, uint64_t mtime, uint64_t mt
 
 	*mip = *mip & ~(msip_mask | mtip_mask | meip_mask);
 	
-	if((*plic_pending & uart_mask) && (*plic_enable & uart_mask) && !*plic_in_service && (*plic_priority > *plic_threshold)){
+	if(uart_tx_irq_asserted && (*plic_pending & uart_mask) && (*plic_enable & uart_mask) && !*plic_in_service && (*plic_priority > *plic_threshold)){
 		*mip = *mip | meip_mask;
 	}
 	
